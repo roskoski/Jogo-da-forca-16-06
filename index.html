@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Jogo da Forca Culinária</title>
+    <title>Jogo da Forca - Culminância</title>
     <style>
         :root {
             --primary: #ff7675;
@@ -23,6 +23,8 @@
             justify-content: center;
             min-height: 100vh;
             margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
         }
 
         .container {
@@ -32,33 +34,69 @@
             box-shadow: 0 10px 30px rgba(0,0,0,0.08);
             text-align: center;
             max-width: 500px;
-            width: 90%;
+            width: 100%;
+            box-sizing: border-box;
         }
 
         h1 {
             color: var(--primary);
             margin-top: 0;
+            margin-bottom: 5px;
+        }
+
+        .tip-container {
+            margin-bottom: 15px;
+        }
+
+        .theme-tag {
+            background: #ffeaa7;
+            color: #d63031;
+            font-weight: bold;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            display: inline-block;
+            margin-bottom: 5px;
         }
 
         .tip {
-            font-size: 0.9rem;
-            color: #b2bec3;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 20px;
+            font-size: 1rem;
+            color: #636e72;
+            font-style: italic;
+        }
+
+        /* Estilização da Forca */
+        .hangman-box {
+            width: 120px;
+            height: 140px;
+            margin: 10px auto;
+        }
+
+        .figure-part {
+            display: none;
+            stroke: #2d3436;
+            stroke-width: 4;
+            fill: transparent;
+            stroke-linecap: round;
+        }
+
+        .base-line {
+            stroke: #2d3436;
+            stroke-width: 4;
         }
 
         .word-container {
-            font-size: 2.5rem;
-            letter-spacing: 10px;
-            margin: 20px 0;
+            font-size: 2.2rem;
+            letter-spacing: 8px;
+            margin: 15px 0;
             font-weight: bold;
             color: var(--text);
+            text-transform: uppercase;
         }
 
         .lives {
-            font-size: 1.1rem;
-            margin-bottom: 25px;
+            font-size: 1rem;
+            margin-bottom: 15px;
             color: #636e72;
         }
 
@@ -70,15 +108,15 @@
         .keyboard {
             display: grid;
             grid-template-columns: repeat(7, 1fr);
-            gap: 8px;
+            gap: 6px;
             margin-bottom: 20px;
         }
 
         button.letter {
             background-color: #dfe6e9;
             border: none;
-            padding: 12px 0;
-            font-size: 1rem;
+            padding: 10px 0;
+            font-size: 0.95rem;
             font-weight: bold;
             border-radius: 8px;
             cursor: pointer;
@@ -93,7 +131,7 @@
         }
 
         button.letter:disabled {
-            opacity: 0.5;
+            opacity: 0.4;
             cursor: not-allowed;
         }
 
@@ -101,7 +139,7 @@
             background-color: var(--primary);
             color: white;
             border: none;
-            padding: 10px 25px;
+            padding: 12px 30px;
             font-size: 1rem;
             border-radius: 30px;
             cursor: pointer;
@@ -115,10 +153,10 @@
         }
 
         .message {
-            font-size: 1.2rem;
+            font-size: 1.1rem;
             font-weight: bold;
-            margin: 15px 0;
-            min-height: 28px;
+            margin: 12px 0;
+            min-height: 26px;
         }
     </style>
 </head>
@@ -126,7 +164,21 @@
 
     <div class="container">
         <h1>Jogo da Forca</h1>
-        <div class="tip" id="tip">Dica: Alimento</div>
+        
+        <div class="tip-container">
+            <span class="theme-tag" id="themeTag">TEMA</span><br>
+            <span class="tip" id="tipDescription">Dica aqui</span>
+        </div>
+
+        <div class="hangman-box">
+            <svg height="140" width="120">
+                <line x1="20" y1="130" x2="100" y2="130" class="base-line" />
+                <line x1="40" y1="20" x2="40" y2="130" class="base-line" />
+                <line x1="40" y1="20" x2="85" y2="20" class="base-line" />
+                <line x1="85" y1="20" x2="85" y2="40" class="base-line" />
+                
+                <circle cx="85" cy="50" r="10" class="figure-part" id="part-0" /> <line x1="85" y1="60" x2="85" y2="95" class="figure-part" id="part-1" />  <line x1="85" y1="70" x2="65" y2="85" class="figure-part" id="part-2"  /> <line x1="85" y1="70" x2="105" y2="85" class="figure-part" id="part-3" /> <line x1="85" y1="95" x2="70" y2="120" class="figure-part" id="part-4" /> <line x1="85" y1="95" x2="100" y2="120" class="figure-part" id="part-5" /> </svg>
+        </div>
         
         <div class="word-container" id="wordDisplay">_ _ _ _</div>
         
@@ -136,32 +188,48 @@
         
         <div class="message" id="message"></div>
         
-        <button class="reset-btn" onclick="initGame()">Jogar Novamente</button>
+        <button class="reset-btn" id="actionBtn" onclick="nextRound()">Próxima Palavra</button>
     </div>
 
     <script>
-        const wordsList = [
-            { word: "BANANA", tip: "Fruta amarela" },
-            { word: "CHOCOLATE", tip: "Doce feito de cacau" },
-            { word: "PIZZA", tip: "Prato italiano famoso" },
-            { word: "HAMBURGUER", tip: "Lanche com carne e pão" },
-            { word: "MORANGO", tip: "Fruta vermelha com sementes fora" }
+        // Lista expandida com diferentes Temas e Palavras/Adivinhas
+        const database = [
+            { word: "BANANA", theme: "FRUTA", tip: "Tem a casca amarela e os macacos adoram." },
+            { word: "CHOCOLATE", theme: "DOCE", tip: "É feito a partir do cacau." },
+            { word: "PIZZA", theme: "COMIDA", tip: "Prato redondo italiano muito famoso." },
+            { word: "BRASIL", theme: "PAÍS", tip: "O maior país da América do Sul." },
+            { word: "GATO", theme: "ANIMAL", tip: "Diz mapear sete vidas e adora miar." },
+            { word: "CEBOLA", theme: "VEGETAL", tip: "Faz as pessoas chorarem quando é cortada." },
+            { word: "ESPELHO", theme: "OBJETO", tip: "Reflete exatamente o que vê pela frente." },
+            { word: "SAPATO", theme: "VESTUÁRIO", tip: "Tem língua mas não fala, tem sola mas não caminha só." }
         ];
 
+        let currentIndex = 0;
         let selectedWordObj;
         let guessedLetters;
         let mistakes;
         const maxMistakes = 6;
 
+        // Embaralha os temas no início para não vir sempre na mesma ordem
+        database.sort(() => Math.random() - 0.5);
+
         function initGame() {
-            selectedWordObj = wordsList[Math.floor(Math.random() * wordsList.length)];
+            selectedWordObj = database[currentIndex];
             guessedLetters = [];
             mistakes = 0;
 
-            document.getElementById("tip").innerText = `Dica: ${selectedWordObj.tip}`;
+            document.getElementById("themeTag").innerText = selectedWordObj.theme;
+            document.getElementById("tipDescription").innerText = selectedWordObj.tip;
             document.getElementById("livesCount").innerText = maxMistakes;
             document.getElementById("message").innerText = "";
+            document.getElementById("actionBtn").innerText = "Adivinhar";
+            document.getElementById("actionBtn").disabled = true; // Só ativa no fim do round
             
+            // Esconder o boneco
+            for(let i=0; i<maxMistakes; i++) {
+                document.getElementById(`part-${i}`).style.display = "none";
+            }
+
             updateWordDisplay();
             createKeyboard();
         }
@@ -201,6 +269,10 @@
                 guessedLetters.push(letter);
                 updateWordDisplay();
             } else {
+                // Se errou, mostra a parte do boneco correspondente
+                if (mistakes < maxMistakes) {
+                    document.getElementById(`part-${mistakes}`).style.display = "inline";
+                }
                 mistakes++;
                 document.getElementById("livesCount").innerText = maxMistakes - mistakes;
                 checkGameStatus();
@@ -210,16 +282,30 @@
         function checkGameStatus() {
             const wordDisplay = document.getElementById("wordDisplay").innerText.replace(/ /g, "");
             const msgDiv = document.getElementById("message");
+            const actionBtn = document.getElementById("actionBtn");
 
             if (wordDisplay === selectedWordObj.word) {
-                msgDiv.innerText = "🎉 Você venceu! Parabéns!";
+                msgDiv.innerText = "🎉 Sensacional! Você acertou!";
                 msgDiv.style.color = "#2ecc71";
-                disableAllButtons();
+                endRound();
             } else if (mistakes >= maxMistakes) {
-                msgDiv.innerText = `💥 Game Over! A palavra era: ${selectedWordObj.word}`;
+                msgDiv.innerText = `💥 Que pena! A resposta era: ${selectedWordObj.word}`;
                 msgDiv.style.color = "#e74c3c";
-                disableAllButtons();
+                endRound();
             }
+        }
+
+        function endRound() {
+            disableAllButtons();
+            const actionBtn = document.getElementById("actionBtn");
+            actionBtn.innerText = "Próximo Tema ➡️";
+            actionBtn.disabled = false;
+        }
+
+        function nextRound() {
+            // Avança para o próximo item da lista. Se chegar ao fim, recomeça do zero
+            currentIndex = (currentIndex + 1) % database.length;
+            initGame();
         }
 
         function disableAllButtons() {
@@ -227,7 +313,7 @@
             buttons.forEach(btn => btn.disabled = true);
         }
 
-        // Inicia o jogo ao carregar a página
+        // Inicia o primeiro jogo ao carregar
         initGame();
     </script>
 </body>
