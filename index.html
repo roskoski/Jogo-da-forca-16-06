@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jogo da Forca Culinária</title>
+    <style>
+        :root {
+            --primary: #ff7675;
+            --secondary: #74b9ff;
+            --background: #f5f6fa;
+            --card-bg: #ffffff;
+            --text: #2d3436;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--background);
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+        }
+
+        h1 {
+            color: var(--primary);
+            margin-top: 0;
+        }
+
+        .tip {
+            font-size: 0.9rem;
+            color: #b2bec3;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 20px;
+        }
+
+        .word-container {
+            font-size: 2.5rem;
+            letter-spacing: 10px;
+            margin: 20px 0;
+            font-weight: bold;
+            color: var(--text);
+        }
+
+        .lives {
+            font-size: 1.1rem;
+            margin-bottom: 25px;
+            color: #636e72;
+        }
+
+        .lives span {
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        .keyboard {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        button.letter {
+            background-color: #dfe6e9;
+            border: none;
+            padding: 12px 0;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: var(--text);
+        }
+
+        button.letter:hover:not(:disabled) {
+            background-color: var(--secondary);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        button.letter:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .reset-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            font-size: 1rem;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(255, 118, 117, 0.3);
+            transition: transform 0.2s;
+        }
+
+        .reset-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .message {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin: 15px 0;
+            min-height: 28px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Jogo da Forca</h1>
+        <div class="tip" id="tip">Dica: Alimento</div>
+        
+        <div class="word-container" id="wordDisplay">_ _ _ _</div>
+        
+        <div class="lives">Tentativas restantes: <span id="livesCount">6</span></div>
+        
+        <div class="keyboard" id="keyboard"></div>
+        
+        <div class="message" id="message"></div>
+        
+        <button class="reset-btn" onclick="initGame()">Jogar Novamente</button>
+    </div>
+
+    <script>
+        const wordsList = [
+            { word: "BANANA", tip: "Fruta amarela" },
+            { word: "CHOCOLATE", tip: "Doce feito de cacau" },
+            { word: "PIZZA", tip: "Prato italiano famoso" },
+            { word: "HAMBURGUER", tip: "Lanche com carne e pão" },
+            { word: "MORANGO", tip: "Fruta vermelha com sementes fora" }
+        ];
+
+        let selectedWordObj;
+        let guessedLetters;
+        let mistakes;
+        const maxMistakes = 6;
+
+        function initGame() {
+            selectedWordObj = wordsList[Math.floor(Math.random() * wordsList.length)];
+            guessedLetters = [];
+            mistakes = 0;
+
+            document.getElementById("tip").innerText = `Dica: ${selectedWordObj.tip}`;
+            document.getElementById("livesCount").innerText = maxMistakes;
+            document.getElementById("message").innerText = "";
+            
+            updateWordDisplay();
+            createKeyboard();
+        }
+
+        function updateWordDisplay() {
+            let display = "";
+            for (let letter of selectedWordObj.word) {
+                if (guessedLetters.includes(letter)) {
+                    display += letter + " ";
+                } else {
+                    display += "_ ";
+                }
+            }
+            document.getElementById("wordDisplay").innerText = display.trim();
+            checkGameStatus();
+        }
+
+        function createKeyboard() {
+            const keyboardDiv = document.getElementById("keyboard");
+            keyboardDiv.innerHTML = "";
+            const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+            
+            for (let letter of alphabet) {
+                const btn = document.createElement("button");
+                btn.classList.add("letter");
+                btn.innerText = letter;
+                btn.id = `btn-${letter}`;
+                btn.onclick = () => handleGuess(letter);
+                keyboardDiv.appendChild(btn);
+            }
+        }
+
+        function handleGuess(letter) {
+            document.getElementById(`btn-${letter}`).disabled = true;
+            
+            if (selectedWordObj.word.includes(letter)) {
+                guessedLetters.push(letter);
+                updateWordDisplay();
+            } else {
+                mistakes++;
+                document.getElementById("livesCount").innerText = maxMistakes - mistakes;
+                checkGameStatus();
+            }
+        }
+
+        function checkGameStatus() {
+            const wordDisplay = document.getElementById("wordDisplay").innerText.replace(/ /g, "");
+            const msgDiv = document.getElementById("message");
+
+            if (wordDisplay === selectedWordObj.word) {
+                msgDiv.innerText = "🎉 Você venceu! Parabéns!";
+                msgDiv.style.color = "#2ecc71";
+                disableAllButtons();
+            } else if (mistakes >= maxMistakes) {
+                msgDiv.innerText = `💥 Game Over! A palavra era: ${selectedWordObj.word}`;
+                msgDiv.style.color = "#e74c3c";
+                disableAllButtons();
+            }
+        }
+
+        function disableAllButtons() {
+            const buttons = document.querySelectorAll(".letter");
+            buttons.forEach(btn => btn.disabled = true);
+        }
+
+        // Inicia o jogo ao carregar a página
+        initGame();
+    </script>
+</body>
+</html>
